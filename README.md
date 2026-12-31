@@ -10,6 +10,8 @@ The demo is the back office of a small online shop, with several agents working 
 
 ## Try it
 
+**Live demo: https://chanttales.github.io/Rehearsal/** (no key needed). To run it locally:
+
 ```bash
 npm ci
 npm run dev     # http://localhost:5173
@@ -74,7 +76,7 @@ The sample inbox was also run live with `gemini-3.5-flash-lite`. The model ignor
 
 ## Deploy
 
-The app is a static site. On Vercel, import the repository and deploy: `vercel.json` has the settings. Anywhere else, run `npm run build` and serve `dist/`.
+The app is a static site. Every push to `main` is tested and then published to GitHub Pages. It also deploys on Vercel: import the repository, and `vercel.json` has the settings. Anywhere else, run `npm run build` and serve `dist/`.
 
 ## Layout
 
