@@ -1,0 +1,26 @@
+{
+  "name": "rehearsal",
+  "version": "1.0.0",
+  "description": "A transactional runtime for AI agents: act on a copy, get checked, then commit.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve",
+    "test": "node --test test/*.test.js",
+    "chaos": "node scripts/chaos.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

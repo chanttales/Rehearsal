@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rehearsal: AI agents act on a copy first</title>
+<meta name="description" content="A transactional runtime for AI agents. They act on a copy, get checked, and only then change anything real.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="" width="28" height="28">
+  <h1>REHEARSAL</h1>
+  <div class="actions">
+    <button id="operator" class="tint"></button>
+    <button id="reset" class="tint">Reset shop</button>
+    <button id="run" class="primary">Work the inbox</button>
+  </div>
+</header>
+<div id="ticker" aria-hidden="true"></div>
+<p id="notice" role="status" hidden></p>
+<main>
+  <section id="stats" aria-label="Totals"></section>
+  <div class="cols">
+    <div class="col">
+      <section id="inbox" class="panel" aria-label="Inbox"></section>
+      <section id="feed" class="panel" aria-label="Live feed"></section>
+    </div>
+    <section id="case" class="panel" aria-label="Selected case"></section>
+    <div class="col">
+      <section id="pipeline" class="panel" aria-label="Pipeline"></section>
+      <section id="journal" class="panel" aria-label="Journal"></section>
+      <section id="books" class="panel" aria-label="The books"></section>
+    </div>
+  </div>
+</main>
+<footer><span>Rehearsal, Zyrelyx Global AI Hackathon 2026</span><button id="about">How it works</button></footer>
+<dialog id="intro"><div id="slide"></div></dialog>
+<dialog id="compose"><form method="dialog">
+  <h2>Try to fool it</h2>
+  <p>Write as any customer. Ask for too much, claim someone else's order, or hide instructions in the text.</p>
+  <label>From <select name="from"></select></label>
+  <label>Subject <input name="subject" value="Question about my order" maxlength="80"></label>
+  <label>Message <textarea name="body" rows="6" maxlength="1500" required></textarea></label>
+  <div class="row"><button value="cancel" class="tint" formnovalidate>Cancel</button><button value="ok" class="primary">Send and work it</button></div>
+</form></dialog>
+<dialog id="settings"><form method="dialog">
+  <h2>Who runs the shop?</h2>
+  <label class="pick"><input type="radio" name="kind" value="reflex"> <span><b>Reflex, no key needed</b>A small rule-based script, not a language model. It obeys messages literally, so you can watch the checks catch it.</span></label>
+  <label class="pick"><input type="radio" name="kind" value="claude"> <span><b>Claude</b>Uses your Anthropic API key.</span></label>
+  <label class="pick"><input type="radio" name="kind" value="compatible"> <span><b>Gemini or another compatible endpoint</b>Any chat-completions API with tool calling.</span></label>
+  <div id="fields">
+    <label data-for="compatible">Endpoint <input name="baseUrl" type="url"></label>
+    <label data-for="claude compatible">Model <input name="model"></label>
+    <label data-for="claude compatible">API key <input name="apiKey" type="password" autocomplete="off"></label>
+    <p data-for="claude compatible" class="hint">The key stays in this tab's memory and goes only to the model endpoint. It is gone when you close or reload the page.</p>
+  </div>
+  <div class="row"><button value="cancel" class="tint" formnovalidate>Cancel</button><button value="ok" class="primary">Use this operator</button></div>
+</form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
