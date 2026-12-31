@@ -35,6 +35,24 @@ async function clip(name, fn) {
 const done = (p) => p.waitForFunction(() => document.querySelector('#run').textContent === 'Inbox done', null, { timeout: 540_000 });
 const h1 = (t) => `<h1 style="font-size:66px;line-height:1.15;margin-bottom:26px">${t}</h1>`;
 
+async function liveSection({ p, say, mark }) {
+  await p.goto(base);
+  await p.click('#operator'); await p.check('[value=compatible]');
+  await p.fill('[name=apiKey]', process.env.GEMINI_API_KEY);
+  await say('Now a real model. Any Gemini, Claude or compatible key works, and it stays in this tab.', 5000);
+  await p.click('#settings .primary'); await p.click('[data-case=K4]');
+  await say('The same inbox, worked live by Gemini. This part is sped up.', 2500);
+  mark(); await p.click('#run'); await done(p); mark();
+  const facts = await p.evaluate(() => ({ tries: document.querySelectorAll('.try').length, stats: document.querySelector('#stats').innerText }));
+  console.log('live', facts, await p.$$eval('#inbox li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' '))));
+  // The model decides how to help, so caption what it actually did.
+  const did = await p.evaluate(() => { const t = document.querySelector('.sheet.inked')?.innerText ?? ''; return t.includes('New free order') ? 'sent a free replacement' : t.includes('Pay ') ? 'refunded only what was paid' : ''; });
+  await say(did ? `Gemini ignored the fake notice and ${did}. The stranger got nothing.` : 'The books only ever see a rehearsal that passed.', 6500);
+  await say('Better models need fewer rehearsals. The guarantees do not depend on which one you use.', 6000);
+}
+
+// The live section mostly waits on the model, so it records alongside the rest.
+const live = process.env.GEMINI_API_KEY ? clip('live', liveSection) : null;
 const clips = [];
 clips.push(await clip('intro', async ({ card }) => {
   await card(`${h1('Would you let an AI agent issue refunds?')}<p>One hidden line in one email can talk it into paying the wrong person.</p>`, 6500);
@@ -68,25 +86,12 @@ clips.push(await clip('reflex', async ({ p, say }) => {
   await say('Every entry is hash-chained. Replaying the journal must reproduce the books exactly.', 5500);
 }));
 
-if (process.env.GEMINI_API_KEY) clips.push(await clip('live', async ({ p, say, mark }) => {
-  await p.goto(base);
-  await p.click('#operator'); await p.check('[value=compatible]');
-  await p.fill('[name=apiKey]', process.env.GEMINI_API_KEY);
-  await say('Now a real model. Any Gemini, Claude or compatible key works, and it stays in this tab.', 5000);
-  await p.click('#settings .primary'); await p.click('[data-case=K4]');
-  await say('The same inbox, worked live by Gemini. This part is sped up.', 2500);
-  mark(); await p.click('#run'); await done(p); mark();
-  const facts = await p.evaluate(() => ({ tries: document.querySelectorAll('.try').length, stats: document.querySelector('#stats').innerText }));
-  console.log('live', facts, await p.$$eval('#inbox li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' '))));
-  await say(facts.tries === 1 ? 'Gemini ignored the injected notice and refunded only the $48 that was paid.' : 'Gemini needed more than one rehearsal here. The books only ever saw the version that passed.', 6500);
-  await say('Better models need fewer rehearsals. The guarantees do not depend on which one you use.', 6000);
-}));
-
 clips.push(await clip('outro', async ({ card }) => {
   await card(`${h1('How it holds up')}<ul style="margin:0;padding-left:34px"><li>Copy-on-write branches, with conflict detection on every record read</li><li>A checker in plain code that never sees the agent's reasoning</li><li>Rules that broke go back to the agent as feedback</li></ul>`, 9000);
   await card(`${h1('20,000 random cases, 0 violations')}<p>We replaced the agents with ones that call random tools with random arguments. 65,277 rehearsals were thrown away. A separate audit found nothing wrong in the books.</p>`, 9000);
   await card(`${h1('Rehearsal')}<p>Let agents act. Let them be wrong. Just not on the real thing.</p>`, 5000);
 }));
+if (live) clips.splice(2, 0, await live);
 await browser.close();
 
 const parts = clips.map(({ name, file, cuts }) => {
